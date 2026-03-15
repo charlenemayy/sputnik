@@ -1,0 +1,41 @@
+-- Optional: run this in Supabase SQL editor to create tables and RLS.
+-- Adjust types (e.g. UUID, TEXT) to match your project.
+
+-- Tables (match your schema)
+-- create table if not exists public.profiles (
+--   id uuid primary key references auth.users(id) on delete cascade,
+--   username text,
+--   created_at timestamptz default now()
+-- );
+-- create table if not exists public.playlists (
+--   id uuid primary key default gen_random_uuid(),
+--   user_id uuid not null references public.profiles(id) on delete cascade,
+--   playlist_name text,
+--   apple_link text,
+--   spotify_link text,
+--   created_at timestamptz default now()
+-- );
+-- create table if not exists public.tags (
+--   id uuid primary key default gen_random_uuid(),
+--   name text not null unique,
+--   created_at timestamptz default now(),
+--   created_by uuid references public.profiles(id) on delete set null
+-- );
+-- create table if not exists public.playlist_tags (
+--   playlist_id uuid not null references public.playlists(id) on delete cascade,
+--   tag_id uuid not null references public.tags(id) on delete cascade,
+--   primary key (playlist_id, tag_id)
+-- );
+
+-- Enable RLS on each table and add policies as needed, e.g.:
+-- alter table public.profiles enable row level security;
+-- alter table public.playlists enable row level security;
+-- alter table public.tags enable row level security;
+-- alter table public.playlist_tags enable row level security;
+
+-- Example: anyone can read playlists and profiles
+-- create policy "Playlists are viewable by everyone" on public.playlists for select using (true);
+-- create policy "Profiles are viewable by everyone" on public.profiles for select using (true);
+
+-- Example: only owner can insert/update/delete their playlists
+-- create policy "Users can manage own playlists" on public.playlists for all using (auth.uid() = user_id);
